@@ -3,565 +3,491 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Calbasi - Caalbaasii Gatii Gadi Aanaa Kophaa</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Calbasi - Caalbaasii Gatii Kophaa</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; }
-    .tab-active { color: #6d28d9; font-weight: 700; }
-    .tab-active svg { color: #6d28d9; }
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.9); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
-    .pulse-dot { animation: pulse-dot 1.6s infinite ease-in-out; }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.96);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #6d28d9; color: #fff; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .brand p { font-size: 11px; color: #64748b; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px; border: 1px solid;
+    }
+    .badge-wait { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .badge-live { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .badge-demo { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-wait { background: #f59e0b; }
+    .dot-live { background: #10b981; }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .live-pill {
+      font-size: 12px; font-weight: 700; color: #047857; background: #ecfdf5;
+      border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .muted { font-size: 12px; color: #64748b; }
+    .product { display: flex; align-items: center; gap: 14px; }
+    .product-icon {
+      width: 68px; height: 68px; border-radius: 16px; flex-shrink: 0;
+      background: linear-gradient(135deg, #7c3aed, #312e81);
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+    .product h2 { font-size: 20px; font-weight: 900; line-height: 1.2; }
+    .countdown-wrap {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px;
+    }
+    .countdown-label {
+      font-size: 10px; font-weight: 800; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.08em; text-align: center; margin-bottom: 8px;
+    }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .cd-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 4px; }
+    .cd-num { font-size: 18px; font-weight: 900; color: #6d28d9; font-variant-numeric: tabular-nums; }
+    .cd-txt { font-size: 10px; font-weight: 600; color: #64748b; margin-top: 2px; }
+    .fee-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .fee-label { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .fee-val { font-size: 18px; font-weight: 900; color: #0f172a; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    input[type="number"] {
+      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 13px 52px 13px 14px; font-size: 18px; font-weight: 800;
+      color: #0f172a; outline: none; background: #fff;
+    }
+    input[type="number"]:focus { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.15); }
+    .unit {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 12px; font-weight: 800; color: #94a3b8;
+    }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 14px; background: #6d28d9;
+      color: #fff; font-size: 15px; font-weight: 800; padding: 14px;
+      cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary:active { transform: scale(0.99); background: #5b21b6; }
+    .btn-dark {
+      width: 100%; border: none; border-radius: 12px; background: #0f172a;
+      color: #fff; font-size: 13px; font-weight: 700; padding: 11px; cursor: pointer;
+    }
+    .btn-danger {
+      width: 100%; border: 1px solid #fecdd3; border-radius: 12px; background: #fff1f2;
+      color: #be123c; font-size: 13px; font-weight: 700; padding: 11px; cursor: pointer;
+    }
+    .rules {
+      background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 16px; padding: 14px;
+    }
+    .rules h3 { font-size: 12px; font-weight: 800; color: #4c1d95; margin-bottom: 6px; }
+    .rules ul { padding-left: 18px; font-size: 12px; color: #5b21b6; line-height: 1.5; }
+    .banner {
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.4;
+      border: 1px solid #fde68a; background: #fffbeb; color: #92400e; display: none;
+    }
+    .err { color: #e11d48; font-size: 12px; font-weight: 700; margin-top: 6px; display: none; }
+    .bid-item {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .pill-ok {
+      font-size: 11px; font-weight: 700; background: #ecfdf5; color: #047857;
+      border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px;
+    }
+    .pill-dup {
+      font-size: 11px; font-weight: 700; background: #fff1f2; color: #be123c;
+      border: 1px solid #fecdd3; padding: 4px 10px; border-radius: 999px;
+    }
+    .hidden { display: none !important; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: #64748b; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: #6d28d9; font-weight: 800; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #059669; color: #fff; font-size: 12px; font-weight: 700;
+      padding: 10px 16px; border-radius: 12px; z-index: 50; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18); text-align: center; max-width: 90%;
+    }
+    .mono {
+      font-family: monospace; font-size: 11px; background: #f1f5f9;
+      padding: 4px 8px; border-radius: 6px; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex justify-center">
-  <!-- Mobile App Container -->
-  <div class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative pb-24 shadow-xl">
-
-    <!-- Top Header -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-violet-700 text-white font-black flex items-center justify-center text-sm shadow-sm">C</div>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">C</div>
         <div>
-          <h1 class="text-base font-extrabold leading-tight tracking-tight text-slate-900">Calbasi</h1>
-          <p class="text-[11px] text-slate-500 leading-none">Caalbaasii Gatii Kophaa</p>
+          <h1>Calbasi</h1>
+          <p>Caalbaasii Gatii Kophaa</p>
         </div>
       </div>
-
-      <div id="conn-badge" class="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-        <span class="w-2 h-2 rounded-full bg-amber-500 pulse-dot"></span>
+      <div id="conn-badge" class="badge badge-wait">
+        <span class="dot dot-wait"></span>
         <span>Walqabsiisaa...</span>
       </div>
     </header>
 
-    <!-- Main Scroll Area -->
-    <main class="flex-1 px-4 pt-4 space-y-4">
+    <main>
+      <div id="info-banner" class="banner"></div>
 
-      <!-- Optional Status Banner -->
-      <div id="info-banner" class="hidden rounded-2xl px-3.5 py-2.5 text-xs border leading-relaxed"></div>
-
-      <!-- TAB 1: CAALBAASII (Live Auction) -->
-      <section id="tab-home" class="space-y-4">
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-              Kallattii (Live)
-            </span>
-            <span class="text-xs font-semibold text-slate-500" id="auction-range-label">1.00 ETB fi isaa ol</span>
+      <!-- TAB 1: CAALBAASII -->
+      <section id="tab-home" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="row-between">
+            <span class="live-pill"><span class="dot dot-live"></span> Kallattii (Live)</span>
+            <span class="muted">1.00 ETB fi isaa ol</span>
           </div>
 
-          <div class="flex items-center gap-4">
-            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-slate-900 flex items-center justify-center text-white text-3xl font-bold shrink-0 shadow-inner">
-              📱
-            </div>
+          <div class="product">
+            <div class="product-icon">📱</div>
             <div>
-              <h2 id="auction-title" class="text-xl font-black text-slate-900 leading-tight">iPhone 17 Pro Max</h2>
-              <p class="text-xs text-slate-500 mt-1">Gatii gadi aanaa kophaa ta'etu mo'ata.</p>
+              <h2 id="auction-title">iPhone 17 Pro Max</h2>
+              <p class="muted" style="margin-top:4px;">Gatii gadi aanaa kophaa ta'etu mo'ata.</p>
             </div>
           </div>
 
-          <!-- 4-Box Countdown Timer -->
-          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 text-center">Yeroo Hafe</p>
-            <div class="grid grid-cols-4 gap-2 text-center">
-              <div class="bg-white rounded-xl py-2 border border-slate-200">
-                <div id="cd-days" class="text-lg font-black text-violet-700 tabular-nums">00</div>
-                <div class="text-[10px] font-semibold text-slate-500">Guyyaa</div>
-              </div>
-              <div class="bg-white rounded-xl py-2 border border-slate-200">
-                <div id="cd-hours" class="text-lg font-black text-violet-700 tabular-nums">00</div>
-                <div class="text-[10px] font-semibold text-slate-500">Sa'aatii</div>
-              </div>
-              <div class="bg-white rounded-xl py-2 border border-slate-200">
-                <div id="cd-mins" class="text-lg font-black text-violet-700 tabular-nums">00</div>
-                <div class="text-[10px] font-semibold text-slate-500">Daqiiqaa</div>
-              </div>
-              <div class="bg-white rounded-xl py-2 border border-slate-200">
-                <div id="cd-secs" class="text-lg font-black text-violet-700 tabular-nums">00</div>
-                <div class="text-[10px] font-semibold text-slate-500">Seekoondii</div>
-              </div>
+          <div class="countdown-wrap">
+            <div class="countdown-label">Yeroo Hafe</div>
+            <div class="countdown-grid">
+              <div class="cd-box"><div id="cd-days" class="cd-num">00</div><div class="cd-txt">Guyyaa</div></div>
+              <div class="cd-box"><div id="cd-hours" class="cd-num">00</div><div class="cd-txt">Sa'aatii</div></div>
+              <div class="cd-box"><div id="cd-mins" class="cd-num">00</div><div class="cd-txt">Daqiiqaa</div></div>
+              <div class="cd-box"><div id="cd-secs" class="cd-num">00</div><div class="cd-txt">Seekoondii</div></div>
             </div>
           </div>
 
-          <!-- Fee Box -->
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+          <div class="fee-box">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Kaffaltii Tajaajilaa</p>
-              <p id="bid-fee-label" class="text-lg font-black text-slate-900">75 ETB</p>
+              <div class="fee-label">Kaffaltii Tajaajilaa</div>
+              <div id="bid-fee-label" class="fee-val">75 ETB</div>
             </div>
-            <span class="text-xs font-medium text-slate-500">Caalbaasii tokkotti</span>
+            <span class="muted">Caalbaasii tokkotti</span>
           </div>
 
-          <!-- Place Bid Form -->
-          <form id="bid-form" class="space-y-3 pt-1">
-            <div>
-              <label for="bid-input" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Gatii keessan galchaa (ETB — 1.00 fi isaa ol)
-              </label>
-              <div class="relative">
-                <input
-                  id="bid-input"
-                  type="number"
-                  inputmode="decimal"
-                  step="0.01"
-                  min="1.00"
-                  placeholder="Fkn: 12.34"
-                  required
-                  class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 pr-16 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
-                />
-                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">ETB</span>
-              </div>
-              <p id="bid-error" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
+          <form id="bid-form">
+            <label for="bid-input">Gatii keessan galchaa (ETB — 1.00 fi isaa ol)</label>
+            <div class="input-wrap">
+              <input id="bid-input" type="number" inputmode="decimal" step="0.01" min="1.00" placeholder="Fkn: 12.34" required />
+              <span class="unit">ETB</span>
             </div>
-
-            <button
-              id="bid-submit-btn"
-              type="submit"
-              class="w-full rounded-2xl bg-violet-700 hover:bg-violet-800 active:scale-[0.99] transition text-white font-bold py-3.5 text-sm shadow-md shadow-violet-200 flex items-center justify-center gap-2"
-            >
-              <span>+</span>
-              <span id="bid-btn-text">Gatii Galchi (75 ETB)</span>
-            </button>
+            <p id="bid-error" class="err"></p>
+            <button id="bid-submit-btn" type="submit" class="btn-primary">+ Gatii Galchi (75 ETB)</button>
           </form>
         </div>
 
-        <!-- Quick Rules Card -->
-        <div class="bg-violet-50 rounded-2xl p-4 border border-violet-200 space-y-1.5">
-          <h3 class="text-xs font-extrabold text-violet-900">Akkamitti Mo'ama?</h3>
-          <ul class="text-xs text-violet-800 space-y-1 list-disc list-inside leading-relaxed">
+        <div class="rules">
+          <h3>Akkamitti Mo'ama?</h3>
+          <ul>
             <li>Gatii <strong>1.00 ETB fi isaa ol</strong> (saantima 0.01 dhaan) filadhaa.</li>
-            <li>Gatiin keessan <strong>Kophaa</strong> yoo ta'ee fi isa hunda caalaa <strong>gadi aanaa</strong> yoo ta'e ni mo'attu.</li>
-            <li>Namni biroo gatii walfakkaataa yoo filate, gatichi <em>"Namoonni X filataniiru"</em> jedhee agarsiisa.</li>
+            <li>Gatiin keessan <strong>Kophaa</strong> fi isa hunda caalaa <strong>gadi aanaa</strong> yoo ta'e ni mo'attu.</li>
+            <li>Namni biroo gatii walfakkaataa yoo filate, <em>"Namoonni X filataniiru"</em> jedhee agarsiisa.</li>
           </ul>
         </div>
       </section>
 
-      <!-- TAB 2: CAALBAASII KOO (My Bids) -->
-      <section id="tab-mybids" class="hidden space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-base font-extrabold text-slate-900">Caalbaasii Koo</h2>
-          <span id="mybids-count" class="text-xs font-bold text-violet-700 bg-violet-100 px-2.5 py-0.5 rounded-full">0</span>
+      <!-- TAB 2: KOO -->
+      <section id="tab-mybids" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <h2 style="font-size:16px;font-weight:800;">Caalbaasii Koo</h2>
+          <span id="mybids-count" class="pill-ok">0</span>
         </div>
-        <div id="mybids-list" class="space-y-2.5">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="mybids-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
-      <!-- TAB 3: MO'ATTOOTA (Winners) -->
-      <section id="tab-winners" class="hidden space-y-3">
-        <h2 class="text-base font-extrabold text-slate-900 px-1">Mo'attoota Darban</h2>
-        <div class="space-y-2.5">
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-            <div>
-              <p class="text-sm font-extrabold text-slate-900">iPhone 16 Pro Max</p>
-              <p class="text-xs text-slate-500">Mo'ataa: A*** B*** • Finfinnee</p>
-            </div>
-            <div class="text-right">
-              <p class="text-sm font-black text-emerald-700">11.43 ETB</p>
-              <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Kophaa</span>
-            </div>
+      <!-- TAB 3: MO'ATTOOTA -->
+      <section id="tab-winners" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <h2 style="font-size:16px;font-weight:800;">Mo'attoota Darban</h2>
+        <div class="bid-item">
+          <div>
+            <div style="font-size:14px;font-weight:800;">iPhone 16 Pro Max</div>
+            <div class="muted">Mo'ataa: A*** B*** • Finfinnee</div>
           </div>
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-            <div>
-              <p class="text-sm font-extrabold text-slate-900">Samsung Galaxy S25 Ultra</p>
-              <p class="text-xs text-slate-500">Mo'ataa: T*** G*** • Adaamaa</p>
-            </div>
-            <div class="text-right">
-              <p class="text-sm font-black text-emerald-700">7.19 ETB</p>
-              <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Kophaa</span>
-            </div>
+          <div style="text-align:right;">
+            <div style="font-size:14px;font-weight:900;color:#047857;">11.43 ETB</div>
+            <span class="pill-ok">Kophaa</span>
+          </div>
+        </div>
+        <div class="bid-item">
+          <div>
+            <div style="font-size:14px;font-weight:800;">Samsung Galaxy S25 Ultra</div>
+            <div class="muted">Mo'ataa: T*** G*** • Adaamaa</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:14px;font-weight:900;color:#047857;">7.19 ETB</div>
+            <span class="pill-ok">Kophaa</span>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: PROFAAYILII (Profile & Status) -->
-      <section id="tab-profile" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-          <h2 class="text-sm font-extrabold text-slate-900">Walqunnamtii Supabase</h2>
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-500">Haala:</span>
-            <span id="profile-conn-status" class="font-bold text-slate-800">Walqabsiisaa...</span>
+      <!-- TAB 4: PROFAAYILII -->
+      <section id="tab-profile" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <h2 style="font-size:15px;font-weight:800;">Walqunnamtii Supabase</h2>
+          <div class="row-between">
+            <span class="muted">Haala:</span>
+            <strong id="profile-conn-status" style="font-size:12px;">Walqabsiisaa...</strong>
           </div>
-          <div class="flex items-center justify-between text-xs gap-2">
-            <span class="text-slate-500 shrink-0">User ID (Demo):</span>
-            <span id="profile-user-id" class="font-mono text-[11px] bg-slate-100 px-2 py-1 rounded-lg truncate text-slate-700">-</span>
+          <div class="row-between">
+            <span class="muted">User ID (Demo):</span>
+            <span id="profile-user-id" class="mono">-</span>
           </div>
-          <button
-            id="refresh-btn"
-            type="button"
-            class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 transition"
-          >
-            Haaromsi (Refresh Live Data)
-          </button>
-          <button
-            id="reset-demo-btn"
-            type="button"
-            class="w-full rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold py-2.5 transition"
-          >
-            Daataa Yaalii Haqi (Reset Demo)
-          </button>
-        </div>
-
-        <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-200 space-y-1">
-          <h3 class="text-xs font-extrabold text-indigo-900">Hubachiisa Yaalii (MVP Mode)</h3>
-          <p class="text-xs text-indigo-800 leading-relaxed">
-            Caalbaasiin keessan kallattiin gara Supabase (<code>auctions</code> fi <code>bids</code>) tti ergama.
-            Kaffaltiin Chapa / Telebirr yeroo itti aanutti Edge Function waliin ni walqabsiifama.
-          </p>
+          <button id="refresh-btn" type="button" class="btn-dark">Haaromsi (Refresh Live Data)</button>
+          <button id="reset-demo-btn" type="button" class="btn-danger">Daataa Yaalii Haqi (Reset Demo)</button>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-4 z-30">
-      <button data-tab="home" class="nav-btn tab-active flex flex-col items-center gap-0.5 py-1 text-slate-500">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7v10a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4H9v4a2 2 0 01-2 2H5a2 2 0 01-2-2V10z"/></svg>
-        <span class="text-[10px]">Caalbaasii</span>
-      </button>
-      <button data-tab="mybids" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-500">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-        <span class="text-[10px]">Koo</span>
-      </button>
-      <button data-tab="winners" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-500">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7z"/></svg>
-        <span class="text-[10px]">Mo'attoota</span>
-      </button>
-      <button data-tab="profile" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-500">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-        <span class="text-[10px]">Profaayilii</span>
-      </button>
+    <nav>
+      <button data-tab="home" class="nav-btn active"><span>🏠</span><span>Caalbaasii</span></button>
+      <button data-tab="mybids" class="nav-btn"><span>📋</span><span>Koo</span></button>
+      <button data-tab="winners" class="nav-btn"><span>🏆</span><span>Mo'attoota</span></button>
+      <button data-tab="profile" class="nav-btn"><span>👤</span><span>Profaayilii</span></button>
     </nav>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-lg max-w-xs text-center"></div>
+    <div id="toast" class="toast"></div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. SUPABASE CONFIGURATION (Publishable key — safe for frontend)
-    // =========================================================================
     const SUPABASE_URL = "https://mmexzzldjacnceegpzuo.supabase.co";
     const SUPABASE_KEY = "sb_publishable_cDRbaOLa3RIqiPdgROh6WQ_ZfdX5UpU";
-    const MIN_SANTIM = 100; // 1.00 ETB minimum, no upper cap
+    const MIN_SANTIM = 100;
 
-    // Safe storage helpers (works even in restricted sandboxes)
-    const memoryStore = {};
-    function safeGet(key) {
-      try { return window.localStorage.getItem(key); } catch (e) { return memoryStore[key] || null; }
-    }
-    function safeSet(key, val) {
-      try { window.localStorage.setItem(key, val); } catch (e) { memoryStore[key] = val; }
-    }
-    function safeRemove(key) {
-      try { window.localStorage.removeItem(key); } catch (e) { delete memoryStore[key]; }
-    }
-
+    const mem = {};
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
     function genUUID() {
-      if (window.crypto && typeof window.crypto.randomUUID === "function") {
-        return window.crypto.randomUUID();
-      }
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-        const r = Math.random() * 16 | 0;
-        const v = c === "x" ? r : (r & 0x3 | 0x8);
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c === "x" ? r : (r & 3 | 8);
         return v.toString(16);
       });
     }
-
-    function withTimeout(promise, ms = 3000) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
-      ]);
+    function withTimeout(p, ms) {
+      return Promise.race([p, new Promise(function(_, rej) { setTimeout(function() { rej(new Error("timeout")); }, ms); })]);
     }
 
-    // App State
-    let supabaseClient = null;
-    let isLive = false;
+    let sb = null, isLive = false;
     let userId = safeGet("calbasi_user_id");
-    if (!userId) {
-      userId = genUUID();
-      safeSet("calbasi_user_id", userId);
-    }
+    if (!userId) { userId = genUUID(); safeSet("calbasi_user_id", userId); }
 
     let currentAuction = {
       id: "demo-auction-1",
       title: "iPhone 17 Pro Max",
       bid_fee_etb: 75,
-      ends_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+      ends_at: new Date(Date.now() + 3 * 86400000).toISOString()
     };
 
-    // Seed demo bids so Kophaa vs Duplicate is visible immediately in Demo Mode
     let allBids = [
       { auction_id: "demo-auction-1", user_id: "other-1", amount_santim: 117 },
       { auction_id: "demo-auction-1", user_id: "other-2", amount_santim: 117 },
       { auction_id: "demo-auction-1", user_id: "other-3", amount_santim: 973 }
     ];
+    try { const s = safeGet("calbasi_demo_bids"); if (s) allBids = JSON.parse(s); } catch (e) {}
 
-    try {
-      const saved = safeGet("calbasi_demo_bids");
-      if (saved) allBids = JSON.parse(saved);
-    } catch (e) {}
-
-    // =========================================================================
-    // 2. UI HELPERS
-    // =========================================================================
-    function showToast(msg, type = "ok") {
+    function toast(msg, err) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-lg max-w-xs text-center ${
-        type === "err" ? "bg-rose-600" : "bg-emerald-600"
-      }`;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3000);
+      el.style.background = err ? "#e11d48" : "#059669";
+      el.style.display = "block";
+      setTimeout(function() { el.style.display = "none"; }, 3000);
     }
 
-    function setConnectionStatus(live, message = "") {
+    function setStatus(live, msg) {
       isLive = live;
-      const badge = document.getElementById("conn-badge");
-      const profileStatus = document.getElementById("profile-conn-status");
-      const banner = document.getElementById("info-banner");
-
+      const b = document.getElementById("conn-badge");
+      const p = document.getElementById("profile-conn-status");
+      const bn = document.getElementById("info-banner");
       if (live) {
-        badge.className = "flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live • Supabase</span>`;
-        profileStatus.textContent = "Live • Supabase";
-        profileStatus.className = "font-bold text-emerald-700";
+        b.className = "badge badge-live";
+        b.innerHTML = '<span class="dot dot-live"></span><span>Live • Supabase</span>';
+        p.textContent = "Live • Supabase"; p.style.color = "#047857";
       } else {
-        badge.className = "flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Demo Mode</span>`;
-        profileStatus.textContent = "Demo Mode (Offline)";
-        profileStatus.className = "font-bold text-amber-700";
+        b.className = "badge badge-demo";
+        b.innerHTML = '<span class="dot dot-wait"></span><span>Demo Mode</span>';
+        p.textContent = "Demo Mode"; p.style.color = "#b45309";
       }
-
-      if (message) {
-        banner.textContent = message;
-        banner.className = live
-          ? "rounded-2xl px-3.5 py-2.5 text-xs border bg-emerald-50 text-emerald-800 border-emerald-200"
-          : "rounded-2xl px-3.5 py-2.5 text-xs border bg-amber-50 text-amber-800 border-amber-200";
-        banner.classList.remove("hidden");
-      } else {
-        banner.classList.add("hidden");
-      }
+      if (msg) { bn.textContent = msg; bn.style.display = "block"; }
+      else { bn.style.display = "none"; }
     }
 
-    function formatETB(santim) {
-      return (santim / 100).toFixed(2) + " ETB";
-    }
+    function fmt(s) { return (s / 100).toFixed(2) + " ETB"; }
 
     function renderAuction() {
       document.getElementById("auction-title").textContent = currentAuction.title;
-      document.getElementById("bid-fee-label").textContent = `${currentAuction.bid_fee_etb} ETB`;
-      document.getElementById("bid-btn-text").textContent = `Gatii Galchi (${currentAuction.bid_fee_etb} ETB)`;
+      document.getElementById("bid-fee-label").textContent = currentAuction.bid_fee_etb + " ETB";
+      document.getElementById("bid-submit-btn").textContent = "+ Gatii Galchi (" + currentAuction.bid_fee_etb + " ETB)";
       document.getElementById("profile-user-id").textContent = userId;
     }
 
     function renderMyBids() {
       const counts = {};
-      for (const b of allBids) {
-        counts[b.amount_santim] = (counts[b.amount_santim] || 0) + 1;
-      }
-
-      const mine = allBids
-        .filter((b) => b.user_id === userId)
-        .sort((a, b) => a.amount_santim - b.amount_santim);
-
+      allBids.forEach(function(b) { counts[b.amount_santim] = (counts[b.amount_santim] || 0) + 1; });
+      const mine = allBids.filter(function(b) { return b.user_id === userId; })
+        .sort(function(a, b) { return a.amount_santim - b.amount_santim; });
       document.getElementById("mybids-count").textContent = String(mine.length);
       const list = document.getElementById("mybids-list");
-
       if (mine.length === 0) {
-        list.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center space-y-1">
-            <p class="text-sm font-bold text-slate-700">Hamma ammaatti gatiin hin galmoofne.</p>
-            <p class="text-xs text-slate-500">Gara <strong>Caalbaasii</strong> deebi'uun gatii keessan jalqabaa galchaa.</p>
-          </div>`;
+        list.innerHTML = '<div class="card" style="text-align:center;"><p style="font-size:13px;font-weight:700;">Hamma ammaatti gatiin hin galmoofne.</p></div>';
         return;
       }
-
-      list.innerHTML = mine.map((b) => {
+      list.innerHTML = mine.map(function(b) {
         const c = counts[b.amount_santim] || 1;
-        const unique = c === 1;
-        const badge = unique
-          ? `<span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">Kophaa</span>`
-          : `<span class="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">Namoonni ${c} filataniiru</span>`;
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-            <div>
-              <p class="text-base font-black text-slate-900 tabular-nums">${formatETB(b.amount_santim)}</p>
-              <p class="text-[11px] text-slate-500">${currentAuction.title}</p>
-            </div>
-            <div>${badge}</div>
-          </div>`;
+        const pill = c === 1
+          ? '<span class="pill-ok">Kophaa</span>'
+          : '<span class="pill-dup">Namoonni ' + c + ' filataniiru</span>';
+        return '<div class="bid-item"><div><div style="font-size:16px;font-weight:900;">' + fmt(b.amount_santim) +
+               '</div><div class="muted">' + currentAuction.title + '</div></div>' + pill + '</div>';
       }).join("");
     }
 
-    // Countdown Timer (Guyyaa / Sa'aatii / Daqiiqaa / Seekoondii)
-    function updateCountdown() {
-      const target = new Date(currentAuction.ends_at).getTime();
-      const diff = Math.max(0, target - Date.now());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-
-      document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
-      document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
-      document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+    function tick() {
+      const diff = Math.max(0, new Date(currentAuction.ends_at).getTime() - Date.now());
+      document.getElementById("cd-days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
     }
 
-    // =========================================================================
-    // 3. SUPABASE LIVE SYNC (With 3-Second Timeout Fallback)
-    // =========================================================================
-    async function loadLiveData() {
-      if (!window.supabase || typeof window.supabase.createClient !== "function") {
-        setConnectionStatus(false, "Supabase JS hin fe'amne — Demo Mode irratti hojjetaa jira.");
-        renderAuction();
-        renderMyBids();
-        return;
+    async function loadLive() {
+      if (!window.supabase || !window.supabase.createClient) {
+        setStatus(false, "Demo Mode irratti hojjetaa jira.");
+        renderAuction(); renderMyBids(); return;
       }
-
       try {
-        if (!supabaseClient) {
-          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-
-        const auctionRes = await withTimeout(
-          supabaseClient
-            .from("auctions")
-            .select("*")
-            .eq("status", "live")
-            .order("created_at", { ascending: false })
-            .limit(1),
-          3000
+        if (!sb) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const aRes = await withTimeout(
+          sb.from("auctions").select("*").eq("status", "live").order("created_at", { ascending: false }).limit(1),
+          4000
         );
-
-        if (auctionRes.error) throw auctionRes.error;
-        if (!auctionRes.data || auctionRes.data.length === 0) {
-          setConnectionStatus(false, "Caalbaasiin 'live' hin argamne — Demo Mode agarsiisaa jira.");
-          renderAuction();
-          renderMyBids();
-          return;
-        }
-
-        currentAuction = auctionRes.data[0];
-
-        const bidsRes = await withTimeout(
-          supabaseClient
-            .from("bids")
-            .select("auction_id, user_id, amount_santim")
-            .eq("auction_id", currentAuction.id),
-          3000
+        if (aRes.error || !aRes.data || !aRes.data.length) throw new Error("no auction");
+        currentAuction = aRes.data[0];
+        const bRes = await withTimeout(
+          sb.from("bids").select("auction_id, user_id, amount_santim").eq("auction_id", currentAuction.id),
+          4000
         );
-
-        if (bidsRes.error) throw bidsRes.error;
-        allBids = bidsRes.data || [];
-
-        setConnectionStatus(true, "");
-      } catch (err) {
-        setConnectionStatus(false, "Demo Mode: Walqunnamtiin Supabase yeroof hin milkoofne.");
+        if (bRes.error) throw bRes.error;
+        allBids = bRes.data || [];
+        setStatus(true, "");
+      } catch (e) {
+        setStatus(false, "Demo Mode: Walqunnamtiin Supabase yeroof hin milkoofne.");
       }
-
-      renderAuction();
-      renderMyBids();
+      renderAuction(); renderMyBids();
     }
 
-    // =========================================================================
-    // 4. EVENT HANDLERS
-    // =========================================================================
-    document.getElementById("bid-form").addEventListener("submit", async (e) => {
+    document.getElementById("bid-form").addEventListener("submit", async function(e) {
       e.preventDefault();
       const input = document.getElementById("bid-input");
       const errEl = document.getElementById("bid-error");
       const raw = parseFloat(input.value);
-
-      if (isNaN(raw)) {
-        errEl.textContent = "Maaloo lakkoofsa sirrii galchaa.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      const santim = Math.round(raw * 100);
-      if (santim < MIN_SANTIM) {
+      if (isNaN(raw) || Math.round(raw * 100) < MIN_SANTIM) {
         errEl.textContent = "Gatiin 1.00 ETB fi isaa ol ta'uu qaba.";
-        errEl.classList.remove("hidden");
+        errEl.style.display = "block";
         return;
       }
-
-      errEl.classList.add("hidden");
-      const btn = document.getElementById("bid-submit-btn");
-      btn.disabled = true;
-
-      if (isLive && supabaseClient) {
+      errEl.style.display = "none";
+      const santim = Math.round(raw * 100);
+      if (isLive && sb) {
         try {
-          const txRef = "CAL-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
-          const { error } = await withTimeout(
-            supabaseClient.from("bids").insert({
-              auction_id: currentAuction.id,
-              user_id: userId,
-              amount_santim: santim,
-              tx_ref: txRef,
-              payment_status: "pending"
-            }),
-            3000
-          );
+          const { error } = await withTimeout(sb.from("bids").insert({
+            auction_id: currentAuction.id,
+            user_id: userId,
+            amount_santim: santim,
+            tx_ref: "CAL-" + Date.now(),
+            payment_status: "pending"
+          }), 4000);
           if (error) throw error;
           allBids.push({ auction_id: currentAuction.id, user_id: userId, amount_santim: santim });
-          showToast(`${formatETB(santim)} gara Supabase ergame!`);
+          toast(fmt(santim) + " gara Supabase ergame!");
         } catch (err) {
           allBids.push({ auction_id: currentAuction.id, user_id: userId, amount_santim: santim });
           safeSet("calbasi_demo_bids", JSON.stringify(allBids));
-          showToast(`Demo irratti galmaa'e: ${formatETB(santim)}`, "err");
+          toast("Demo irratti galmaa'e: " + fmt(santim), true);
         }
       } else {
         allBids.push({ auction_id: currentAuction.id, user_id: userId, amount_santim: santim });
         safeSet("calbasi_demo_bids", JSON.stringify(allBids));
-        showToast(`${formatETB(santim)} galmaa'eera!`);
+        toast(fmt(santim) + " galmaa'eera!");
       }
-
       input.value = "";
-      btn.disabled = false;
       renderMyBids();
     });
 
-    // Bottom Navigation Tabs
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("tab-active"));
-        btn.classList.add("tab-active");
-        ["home", "mybids", "winners", "profile"].forEach((id) => {
-          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+    document.querySelectorAll(".nav-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        const t = btn.getAttribute("data-tab");
+        document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        ["home", "mybids", "winners", "profile"].forEach(function(id) {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
         });
       });
     });
 
-    document.getElementById("refresh-btn").addEventListener("click", () => {
-      loadLiveData();
-      showToast("Daataan haaromfamaa jira...");
+    document.getElementById("refresh-btn").addEventListener("click", function() {
+      loadLive(); toast("Daataan haaromfamaa jira...");
     });
-
-    document.getElementById("reset-demo-btn").addEventListener("click", () => {
-      safeRemove("calbasi_demo_bids");
+    document.getElementById("reset-demo-btn").addEventListener("click", function() {
+      safeDel("calbasi_demo_bids");
       allBids = [
         { auction_id: "demo-auction-1", user_id: "other-1", amount_santim: 117 },
         { auction_id: "demo-auction-1", user_id: "other-2", amount_santim: 117 },
         { auction_id: "demo-auction-1", user_id: "other-3", amount_santim: 973 }
       ];
-      renderMyBids();
-      showToast("Daataan yaalii haqameera.");
+      renderMyBids(); toast("Daataan yaalii haqameera.");
     });
 
-    // Boot
-    renderAuction();
-    renderMyBids();
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-    loadLiveData();
+    renderAuction(); renderMyBids(); tick(); setInterval(tick, 1000); loadLive();
   </script>
 </body>
 </html>
