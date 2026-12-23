@@ -551,6 +551,10 @@
     });
 
     renderAuction(); renderMyBids(); tick(); setInterval(tick, 1000); loadLive();
+    if (new URLSearchParams(window.location.search).get("payment") === "success") {
+      toast("Kaffaltiin Chapa milkaa'eera!");
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
   </script>
 </body>
 </html>
