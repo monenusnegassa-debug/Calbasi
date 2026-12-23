@@ -425,7 +425,70 @@
       renderAuction(); renderMyBids();
     }
 
-    document.getElementById("bid-form").addEventListener("submit", async function(e) {
+    document.getElementById("    document.getElementById("bid-form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const input = document.getElementById("bid-input");
+      const errEl = document.getElementById("bid-error");
+      const btn = document.getElementById("bid-submit-btn");
+      const raw = parseFloat(input.value);
+
+      if (isNaN(raw) || Math.round(raw * 100) < MIN_SANTIM) {
+        errEl.textContent = "Gatiin 1.00 ETB fi isaa ol ta'uu qaba.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      errEl.style.display = "none";
+      const santim = Math.round(raw * 100);
+      btn.disabled = true;
+      btn.textContent = "Gara Chapa tti ergamaa jira...";
+
+      if (isLive) {
+        try {
+          const res = await withTimeout(
+            fetch(SUPABASE_URL + "/functions/v1/chapa-init", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_KEY,
+              },
+              body: JSON.stringify({
+                auction_id: currentAuction.id,
+                user_id: userId,
+                amount_santim: santim,
+                bid_fee_etb: currentAuction.bid_fee_etb,
+                email: "test@calbasi.com",
+                first_name: "Calbasi",
+                last_name: "User",
+              }),
+            }),
+            8000
+          );
+
+          const data = await res.json();
+          if (!res.ok || !data.checkout_url) {
+            throw new Error(data.error || "Chapa checkout URL hin argamne");
+          }
+
+          // Redirect straight to Chapa Checkout (Telebirr / CBE Birr / Awash)
+          window.location.href = data.checkout_url;
+          return;
+        } catch (err) {
+          toast("Dogoggora Chapa: " + (err.message || "irra deebi'ii yaali"), true);
+        }
+      } else {
+        // Offline Demo fallback
+        allBids.push({ auction_id: currentAuction.id, user_id: userId, amount_santim: santim });
+        safeSet("calbasi_demo_bids", JSON.stringify(allBids));
+        toast(fmt(santim) + " galmaa'eera (Demo)!");
+        input.value = "";
+        renderMyBids();
+      }
+
+      btn.disabled = false;
+      btn.textContent = "+ Gatii Galchi (" + currentAuction.bid_fee_etb + " ETB)";
+    });
+").addEventListener("submit", async function(e) {
       e.preventDefault();
       const input = document.getElementById("bid-input");
       const errEl = document.getElementById("bid-error");
