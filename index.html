@@ -1,3 +1,275 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calbasi - Caalbaasii Gatii Kophaa</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9; color: #0f172a; display: flex; justify-content: center; min-height: 100vh;
+    }
+    .app {
+      width: 100%; max-width: 440px; background: #f8fafc; min-height: 100vh;
+      display: flex; flex-direction: column; padding-bottom: 84px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96);
+      border-bottom: 1px solid #e2e8f0; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px; background: #6d28d9; color: #fff;
+      font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .brand p { font-size: 11px; color: #64748b; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px; border: 1px solid;
+    }
+    .badge-wait, .badge-demo { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .badge-live { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-wait { background: #f59e0b; }
+    .dot-live { background: #10b981; }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .live-pill {
+      font-size: 12px; font-weight: 700; color: #047857; background: #ecfdf5;
+      border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .muted { font-size: 12px; color: #64748b; }
+    .product { display: flex; align-items: center; gap: 14px; }
+    .product-icon {
+      width: 68px; height: 68px; border-radius: 16px; flex-shrink: 0;
+      background: linear-gradient(135deg, #7c3aed, #312e81);
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+    .product h2 { font-size: 20px; font-weight: 900; line-height: 1.2; }
+    .countdown-wrap { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; }
+    .countdown-label {
+      font-size: 10px; font-weight: 800; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.08em; text-align: center; margin-bottom: 8px;
+    }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .cd-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 4px; }
+    .cd-num { font-size: 18px; font-weight: 900; color: #6d28d9; font-variant-numeric: tabular-nums; }
+    .cd-txt { font-size: 10px; font-weight: 600; color: #64748b; margin-top: 2px; }
+    .fee-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .fee-label { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .fee-val { font-size: 18px; font-weight: 900; color: #0f172a; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    input[type="number"] {
+      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 13px 52px 13px 14px; font-size: 18px; font-weight: 800;
+      color: #0f172a; outline: none; background: #fff;
+    }
+    input[type="number"]:focus { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.15); }
+    .unit {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 12px; font-weight: 800; color: #94a3b8;
+    }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 14px; background: #6d28d9;
+      color: #fff; font-size: 15px; font-weight: 800; padding: 14px; cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary:active { transform: scale(0.99); background: #5b21b6; }
+    .btn-dark {
+      width: 100%; border: none; border-radius: 12px; background: #0f172a;
+      color: #fff; font-size: 13px; font-weight: 700; padding: 11px; cursor: pointer;
+    }
+    .btn-danger {
+      width: 100%; border: 1px solid #fecdd3; border-radius: 12px; background: #fff1f2;
+      color: #be123c; font-size: 13px; font-weight: 700; padding: 11px; cursor: pointer;
+    }
+    .rules { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 16px; padding: 14px; }
+    .rules h3 { font-size: 12px; font-weight: 800; color: #4c1d95; margin-bottom: 6px; }
+    .rules ul { padding-left: 18px; font-size: 12px; color: #5b21b6; line-height: 1.5; }
+    .banner {
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.4;
+      border: 1px solid #fde68a; background: #fffbeb; color: #92400e; display: none;
+    }
+    .err { color: #e11d48; font-size: 12px; font-weight: 700; margin-top: 6px; display: none; }
+    .bid-item {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .pill-ok {
+      font-size: 11px; font-weight: 700; background: #ecfdf5; color: #047857;
+      border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px;
+    }
+    .pill-dup {
+      font-size: 11px; font-weight: 700; background: #fff1f2; color: #be123c;
+      border: 1px solid #fecdd3; padding: 4px 10px; border-radius: 999px;
+    }
+    .hidden { display: none !important; }
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: #64748b; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: #6d28d9; font-weight: 800; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #059669; color: #fff; font-size: 12px; font-weight: 700;
+      padding: 10px 16px; border-radius: 12px; z-index: 50; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18); text-align: center; max-width: 90%;
+    }
+    .mono {
+      font-family: monospace; font-size: 11px; background: #f1f5f9;
+      padding: 4px 8px; border-radius: 6px; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">C</div>
+        <div>
+          <h1>Calbasi</h1>
+          <p>Caalbaasii Gatii Kophaa</p>
+        </div>
+      </div>
+      <div id="conn-badge" class="badge badge-wait">
+        <span class="dot dot-wait"></span>
+        <span>Walqabsiisaa...</span>
+      </div>
+    </header>
+
+    <main>
+      <div id="info-banner" class="banner"></div>
+
+      <section id="tab-home" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="row-between">
+            <span class="live-pill"><span class="dot dot-live"></span> Kallattii (Live)</span>
+            <span class="muted">1.00 ETB fi isaa ol</span>
+          </div>
+
+          <div class="product">
+            <div class="product-icon">📱</div>
+            <div>
+              <h2 id="auction-title">iPhone 17 Pro Max</h2>
+              <p class="muted" style="margin-top:4px;">Gatii gadi aanaa kophaa ta'etu mo'ata.</p>
+            </div>
+          </div>
+
+          <div class="countdown-wrap">
+            <div class="countdown-label">Yeroo Hafe</div>
+            <div class="countdown-grid">
+              <div class="cd-box"><div id="cd-days" class="cd-num">00</div><div class="cd-txt">Guyyaa</div></div>
+              <div class="cd-box"><div id="cd-hours" class="cd-num">00</div><div class="cd-txt">Sa'aatii</div></div>
+              <div class="cd-box"><div id="cd-mins" class="cd-num">00</div><div class="cd-txt">Daqiiqaa</div></div>
+              <div class="cd-box"><div id="cd-secs" class="cd-num">00</div><div class="cd-txt">Seekoondii</div></div>
+            </div>
+          </div>
+
+          <div class="fee-box">
+            <div>
+              <div class="fee-label">Kaffaltii Tajaajilaa</div>
+              <div id="bid-fee-label" class="fee-val">75 ETB</div>
+            </div>
+            <span class="muted">Caalbaasii tokkotti</span>
+          </div>
+
+          <form id="bid-form">
+            <label for="bid-input">Gatii keessan galchaa (ETB — 1.00 fi isaa ol)</label>
+            <div class="input-wrap">
+              <input id="bid-input" type="number" inputmode="decimal" step="0.01" min="1.00" placeholder="Fkn: 12.34" required />
+              <span class="unit">ETB</span>
+            </div>
+            <p id="bid-error" class="err"></p>
+            <button id="bid-submit-btn" type="submit" class="btn-primary">+ Gatii Galchi (75 ETB)</button>
+          </form>
+        </div>
+
+        <div class="rules">
+          <h3>Akkamitti Mo'ama?</h3>
+          <ul>
+            <li>Gatii <strong>1.00 ETB fi isaa ol</strong> (saantima 0.01 dhaan) filadhaa.</li>
+            <li>Gatiin keessan <strong>Kophaa</strong> fi isa hunda caalaa <strong>gadi aanaa</strong> yoo ta'e ni mo'attu.</li>
+            <li>Namni biroo gatii walfakkaataa yoo filate, <em>"Namoonni X filataniiru"</em> jedhee agarsiisa.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="tab-mybids" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <h2 style="font-size:16px;font-weight:800;">Caalbaasii Koo</h2>
+          <span id="mybids-count" class="pill-ok">0</span>
+        </div>
+        <div id="mybids-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <section id="tab-winners" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <h2 style="font-size:16px;font-weight:800;">Mo'attoota Darban</h2>
+        <div class="bid-item">
+          <div>
+            <div style="font-size:14px;font-weight:800;">iPhone 16 Pro Max</div>
+            <div class="muted">Mo'ataa: A*** B*** • Finfinnee</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:14px;font-weight:900;color:#047857;">11.43 ETB</div>
+            <span class="pill-ok">Kophaa</span>
+          </div>
+        </div>
+        <div class="bid-item">
+          <div>
+            <div style="font-size:14px;font-weight:800;">Samsung Galaxy S25 Ultra</div>
+            <div class="muted">Mo'ataa: T*** G*** • Adaamaa</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:14px;font-weight:900;color:#047857;">7.19 ETB</div>
+            <span class="pill-ok">Kophaa</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <h2 style="font-size:15px;font-weight:800;">Walqunnamtii Supabase</h2>
+          <div class="row-between">
+            <span class="muted">Haala:</span>
+            <strong id="profile-conn-status" style="font-size:12px;">Walqabsiisaa...</strong>
+          </div>
+          <div class="row-between">
+            <span class="muted">User ID (Demo):</span>
+            <span id="profile-user-id" class="mono">-</span>
+          </div>
+          <button id="refresh-btn" type="button" class="btn-dark">Haaromsi (Refresh Live Data)</button>
+          <button id="reset-demo-btn" type="button" class="btn-danger">Daataa Yaalii Haqi (Reset Demo)</button>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button data-tab="home" class="nav-btn active"><span>🏠</span><span>Caalbaasii</span></button>
+      <button data-tab="mybids" class="nav-btn"><span>📋</span><span>Koo</span></button>
+      <button data-tab="winners" class="nav-btn"><span>🏆</span><span>Mo'attoota</span></button>
+      <button data-tab="profile" class="nav-btn"><span>👤</span><span>Profaayilii</span></button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://mmexzzldjacnceegpzuo.supabase.co";
     const SUPABASE_KEY = "sb_publishable_cDRbaOLa3RIqiPdgROh6WQ_ZfdX5UpU";
